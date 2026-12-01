@@ -1,0 +1,69 @@
+---
+name: catalog-import
+description: Import products into a catalog from a file. A new catalog from Excel, CSV, XML, PDF, a site or a link, or an update of a catalog that is there (prices, stock, new products, sections). Use when the user gives a price list or a file of a supplier and wants it in a catalog ("import this price list", "make a catalog from this file", "update the prices from this file", "upload the price list").
+---
+
+# Import a file into a catalog
+
+Use only the tools of the catalog service (its MCP connection). Never open the service in a browser. Call the product by the name the user uses.
+To the user, speak in business words: catalog, product, column, price. Never name tools, ids or fields. Never show raw errors: say what happened and what the user can do.
+
+The answers of the tools have the exact rules ("next", "guide", a refusal with a reason). Do what they say. This skill gives the order of the steps; the files in references/ give the details. Read a reference when its case comes.
+
+## 1. Choose the way
+
+- A new catalog: go to section 2.
+- A catalog that is there: go to section 3.
+- Not clear which catalog: read the list of catalogs and ask the user.
+- A PDF, a page of a site, a text, several files, a messy Excel, a cell with several properties, or a link: read references/sources.md first.
+
+## 2. A new catalog
+
+1. Read the file yourself: every sheet, the columns, the first rows, the number of rows.
+   A cell with several properties ("220 V, 1.1 kW, cast iron", "Red / XL / cotton"): split it into columns, one property each, and import the table you made (references/sources.md). A product without one of the properties leaves that cell empty; never guess it.
+2. Call get_connection_info for the workspace currency and tariff limits. Call list_supported_currencies and check the catalog currency and each price column before the preview (references/columns.md). Wait for the user to choose a replacement for any unsupported currency. For any mapped price, prepare the XML with field currencies in references/sources.md before the preview, even when the source is an attachment or link.
+3. Show the user a table: column of the file → column of the catalog → type (text, money, number, list). Column names stay in the language of the file. Pictures: a site or a feed with pictures gives their links (all of them, full https addresses, as the page or the file shows them); take them as one column of the kind list, and say in the table how many pictures the products have. The import attaches them to the products when the tariff allows; the answer of the import says if they stay links — then tell the user. Name the currency of the catalog; if some products have a price only in another currency, name them and say it goes to a separate column of the same name in that currency (the table shows the final names and currencies). Report the effect of empty cells before the yes (see "Empty values" below).
+   How to name the columns and choose the currency: references/columns.md.
+4. Call import_to_new_catalog. It changes nothing: it checks the file and gives a summary and a code.
+   The requested catalog currency is refused: tell the user, list the available choices from the refusal and ask which currency to use. Wait for their answer before importing. Do not default to the workspace currency. Keep the original amounts and any supported price currencies from the source, even if they differ from the rejected catalog currency. Prepare XML when needed (references/columns.md), then call import_to_new_catalog again. If the currency list is unavailable, explain that the catalog cannot be created now.
+5. Show the user the table and the summary together. Wait for "yes", even if the user already said "create". A change from the user: call import_to_new_catalog again and show the new table and summary.
+6. Call commit_import with the code. If its answer has a command, run it; do not ask again. The code works once and for 5 minutes: if it is refused, go back to step 4.
+7. Call import_status once. Not finished: tell the user the import still runs.
+8. After a successful import, call get_catalog and rename temporary price columns to their agreed final names without an extra yes. Verify the names, currencies, product amounts, and roles of the name, main price and code. The main price follows the agreed source price. If a role is missing or wrong, show the current and proposed assignment and wait for a separate yes before changing it (references/columns.md).
+
+## 3. An update of a catalog
+
+1. Call get_catalog for columns, types and roles. Choose the key column by references/columns.md. For prices, read list_supported_currencies and check the currency of each destination column (references/columns.md). Prepare the XML before the preview.
+2. Before showing the mapping, use the current catalog columns and choose one source column per target. Leave calculated and inherited targets out and explain why. If two source columns could fill the same target and the request does not decide, ask which one to use and leave the target out until answered. If a needed column is missing, propose its name and type. Call create_field only when the user explicitly requests or agrees to it, then read the catalog again.
+3. Call get_catalog_snapshot with only the columns you need to match and to change.
+4. Match the file with the snapshot by references/matching.md: with a script, not in the chat. A matching key makes candidates, not a final pair. Accept one exact candidate without asking only when no available data contradicts the match and the source key is not repeated. For original XML or Excel with sections, propose placing products as in the file. For Excel read the selected sheets and range before matching. Keep existing sections for a linked catalog, an update of values only, or a flat file you prepared from a PDF. Before preparing the file for section changes, read the section checks in references/sources.md.
+5. Tell the user what you found: which products change and from what to what, exact pairs, doubtful pairs, new rows, skipped rows, problems of the file. Give the user the CSV of the pairs. List every row used for several products and every key repeated in the file; say what differs or which row you chose, and whether the user confirmed it. Ask about each open choice once. Report rows the user chose to skip. Leave unresolved rows out of the import file. If the catalog key also reaches products outside the approved choice, use an existing unique key or skip the row. Approving a match does not approve writing.
+6. Call preview_import with matchReport. If its answer has "next", do it before anything else.
+7. Tell the user the summary, including the effect of empty cells (see "Empty values" below), and that it cannot be undone. Wait for a clear "yes".
+8. Call commit_import with the code. If its answer has a command, run it. Call import_status once. After SUCCESS or SUCCESS_WITH_WARNINGS, take a fresh get_catalog_snapshot with the key and changed columns. Check every affected product against the approved plan, including section assignments if they changed. Report any differences and anything you could not verify. To correct a difference, get a new preview and a clear yes.
+
+- Before asking whether to add new rows, check that the source names map to the catalog column with the name role. Leave rows without names out of the import and list them as skipped. If no new rows can be added, explain why and offer to update the existing products. For each eligible new row, say where it will go and which values will be missing. Explain the effect of empty cells before the user agrees to add it (see "Empty values" below). If keeping sections, new products go to the root. If moving them as in the file, use their file section or the root if they have none. If adding memberships, name the existing sections they will join and any assignments that will be skipped. Add new rows only after the user says yes to adding them and only if they fit the tariff limit. Then show the final preview and ask for a yes to it.
+- Use move or add for XML, sheets for original Excel, and plain for XML or Excel only when requested. Plain moves the imported products to the top level. Move and sheets replace previous memberships with the paths shown in the preview. Add keeps them and skips assignments to missing sections. Show the affected products, chosen Excel sheets and range, and all new or skipped paths before the yes.
+- Apply a file always with the import, even when few products change.
+
+## 4. How the file gets to the service
+
+- You can run commands with network: the command from the answer of the tool (the default).
+- Send prepared XML for price imports in fileText or by the upload command. Other attached files can be passed in file.
+- An XML or CSV you made, or a small file and no network: fileText.
+- A link to a file without mapped prices: fileUrl.
+
+## 5. When it fails
+
+- The import failed: tell the user in simple words what went wrong, and stop. Do not fill the catalog another way (columns and products one by one): the user said yes to this import, not to that.
+- The limit of the tariff is reached: do not try again; tell the user.
+
+## Never
+
+- Never change data without a clear "yes" of the user to the summary.
+- Never multiply or divide prices: the tools give real amounts.
+- Never make up a value. An empty text cell stays empty.
+
+## Empty values
+
+- Before the yes, show each product and mapped money or number column where an empty CSV cell will become 0. Say which zeros were explicit in the source. Leave each missing price out of the prepared XML (references/sources.md).

@@ -1,0 +1,14 @@
+{
+  "name": "quotalogic-plugins",
+  "description": "Plugins of Quotalogic for Claude",
+  "owner": {
+    "name": "Quotalogic"
+  },
+  "plugins": [
+    {
+      "name": "quotalogic",
+      "source": "./",
+      "description": "Quotalogic skills for importing and editing catalogs, converting catalog prices, and creating, changing and publishing commercial proposals. Adds the Quotalogic connection; sign in to it after install."
+    }
+  ]
+}
