@@ -4,14 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - '.claude-plugin/plugin.json'
-      - '.codex-plugin/plugin.json'
+      - '.github/staging-release'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: release-${{ github.sha }}
     steps:
@@ -30,6 +31,11 @@ jobs:
           tag="v$version"
           if release=$(gh release view "$tag" --json isDraft,targetCommitish); then
             if jq -e '.isDraft == false' <<<"$release" >/dev/null; then
+              released_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+              if [[ "$released_sha" != "$GITHUB_SHA" ]]; then
+                echo "$tag already belongs to $released_sha; bump the version before releasing" >&2
+                exit 1
+              fi
               echo "$tag is already published"
               exit 0
             fi
