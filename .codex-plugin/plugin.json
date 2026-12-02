@@ -1,6 +1,6 @@
 {
   "name": "quotalogic",
-  "version": "0.5.82",
+  "version": "0.5.84",
   "description": "Quotalogic skills for importing and editing catalogs, converting catalog prices, and creating, changing and publishing commercial proposals. Adds the Quotalogic connection; sign in to it after install.",
   "author": {
     "name": "Quotalogic"
@@ -14,7 +14,9 @@
     "longDescription": "Reusable workflows for Quotalogic catalogs, currency conversion, and commercial proposals. Adds the Quotalogic MCP connection; sign in to it after install.",
     "developerName": "Quotalogic",
     "category": "Productivity",
-    "capabilities": ["Instructions"],
+    "capabilities": [
+      "Instructions"
+    ],
     "defaultPrompt": [
       "Import this price list into a new catalog.",
       "Update my catalog from this file.",
