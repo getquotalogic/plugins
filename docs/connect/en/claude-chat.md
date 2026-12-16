@@ -1,8 +1,9 @@
 # Claude chat
 
-For the **Chat** tab of the Claude app. For the **Code** tab: [Claude app](claude-desktop.md).
+> [!WARNING]
+> Installing plugins requires a paid Claude plan (Pro, Max, Team or Enterprise).
 
-Plugins need a paid Claude plan: Pro, Max, Team or Enterprise. The `getquotalogic/plugins` repository must be public.
+The **Chat** tab in the Claude app.
 
 ## Install
 
@@ -17,7 +18,7 @@ Plugins need a paid Claude plan: Pro, Max, Team or Enterprise. The `getquotalogi
 2. In the **Add custom connector** window click **Continue**.
 3. In the next window change nothing (**Sign in now** and **Register automatically** are selected) and click **Add**.
 4. On the "Finish connecting a connector?" page click **Continue connecting**.
-5. In the browser sign in to Quotalogic, check the workspace and confirm.
+5. In the browser sign in to Quotalogic, check the company and confirm.
 6. The plugin card shows **Added** and **Connected**. The **Finish setup** button disappears by itself.
 7. Start a new chat and ask: "Show my catalogs". A list of your catalogs appears.
 
